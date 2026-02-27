@@ -1,0 +1,72 @@
+repeat task.wait() until game:IsLoaded()
+
+local player = game.Players.LocalPlayer
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Parent = player.PlayerGui
+gui.ResetOnSpawn = false
+
+-- Frame movible
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,420,0,230)
+frame.Position = UDim2.new(0.5,-210,0.5,-115)
+frame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+-- TextBox URL
+local urlBox = Instance.new("TextBox")
+urlBox.Size = UDim2.new(1,-20,0,35)
+urlBox.Position = UDim2.new(0,10,0,10)
+urlBox.PlaceholderText = "Pega tu RAW URL aquí"
+urlBox.Text = ""
+urlBox.BackgroundColor3 = Color3.fromRGB(45,45,45)
+urlBox.TextColor3 = Color3.new(1,1,1)
+urlBox.Parent = frame
+
+-- Botón
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(1,-20,0,35)
+button.Position = UDim2.new(0,10,0,55)
+button.Text = "CREAR AUTO EXECUTE"
+button.BackgroundColor3 = Color3.fromRGB(70,70,70)
+button.TextColor3 = Color3.new(1,1,1)
+button.Parent = frame
+
+-- Resultado
+local resultBox = Instance.new("TextBox")
+resultBox.Size = UDim2.new(1,-20,1,-110)
+resultBox.Position = UDim2.new(0,10,0,100)
+resultBox.MultiLine = true
+resultBox.ClearTextOnFocus = false
+resultBox.TextXAlignment = Enum.TextXAlignment.Left
+resultBox.TextYAlignment = Enum.TextYAlignment.Top
+resultBox.BackgroundColor3 = Color3.fromRGB(40,40,40)
+resultBox.TextColor3 = Color3.new(1,1,1)
+resultBox.Text = ""
+resultBox.Parent = frame
+
+-- GENERAR AUTO EXECUTE
+button.MouseButton1Click:Connect(function()
+
+    local url = urlBox.Text
+    if url == "" then return end
+
+    local autoExecute = [[
+-- Evitar doble ejecución
+if getgenv().SBSHUB then return end
+getgenv().SBSHUB = true
+
+local URL = "]]..url..[["
+
+if queue_on_teleport then
+    queue_on_teleport('loadstring(game:HttpGet("'..URL..'"))()')
+end
+
+loadstring(game:HttpGet(URL))()
+]]
+
+    resultBox.Text = autoExecute
+end)
